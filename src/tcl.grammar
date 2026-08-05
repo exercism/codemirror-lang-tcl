@@ -1,0 +1,289 @@
+// Tcl grammar for the Lezer parser system.
+//
+// Written against the twelve rules of Tcl(n), which are the whole language:
+// there is no expression syntax, no statement syntax and no reserved word. A
+// script is commands, a command is words, and what a word means is the
+// business of the command it is handed to.
+//
+// That leaves four questions a context-free grammar cannot answer on its own,
+// and tokens.ts answers all four by asking the parser what it has room for.
+//
+//   * A word is a run of pieces that touch. `a$b[c]d` is one argument and
+//     `a $b [c] d` is four, so a piece may only join the piece before it when
+//     nothing stands between them, which is what the `noSpace` token of no
+//     width says.
+//
+//   * A brace and a quote are only special where a word begins. `{` opens a
+//     braced word at the front of one and is an ordinary letter inside it, so
+//     `a{b}` is the four characters it looks like.
+//
+//   * A command name is only a command name in the first word of a command.
+//     `if` opens a conditional and `lappend l if` appends two letters, and the
+//     difference is nothing but position. The tokenizer asks the parser
+//     whether it has room for the keyword, and the answer is the rule.
+//
+//   * `#` opens a comment only where a command may start, which is the same
+//     question again.
+//
+// What a braced word holds is the one thing Tcl itself cannot say. `{$x + 1}`
+// is an expression to `expr`, a script to `eval`, a two-element list to
+// `lappend` and eight characters to `string length`, and the braces are the
+// same braces. The four commands that read one as something other than a
+// script are written out below: `proc` takes a parameter list, and `if`,
+// `while` and `for` take a condition. Every other braced word is read as a
+// script, which is what it is whenever it is long enough to be worth reading.
+
+@precedence {
+  // `expr`, from the operator table on its own manual page.
+  exprUnary,
+  exprPower @right,
+  exprMul @left,
+  exprAdd @left,
+  exprShift @left,
+  exprCompare @left,
+  exprEqual @left,
+  exprString @left,
+  exprIn @left,
+  exprBitAnd @left,
+  exprBitXor @left,
+  exprBitOr @left,
+  exprAnd @left,
+  exprOr @left,
+  exprTernary @right
+}
+
+@top Script { script }
+
+// A command ends at a terminator, and the last one in a script may end where
+// the script does. The command between two terminators may be missing, which
+// is what a blank line is.
+script { (command? Terminator)* command? }
+
+command {
+  Comment |
+  ProcCommand |
+  IfCommand |
+  WhileCommand |
+  ForCommand |
+  ForeachCommand |
+  ExprCommand |
+  Command
+}
+
+// ── The commands that say what a braced word is ───────────────────────────────
+
+ProcCommand { Proc ProcName Params word* }
+
+// Written to take more than an `if` may: a body of C handed to `critcl` is a
+// braced word full of `if (x == 1) {`, which is a Tcl command with four words
+// in it and no condition Tcl would recognise. Reading it as one keeps the rest
+// of the file, where refusing it costs every line after.
+IfCommand {
+  If Condition Then? word*
+  (Elseif Condition Then? word*)*
+  (Else word*)?
+}
+
+WhileCommand { While Condition word* }
+
+// `for {set i 0} {$i < $n} {incr i} { … }`: three of the four are scripts and
+// the second is an expression.
+ForCommand { For word Condition word word }
+
+// `foreach x $xs { … }`. The variable list is a list rather than a script; the
+// form that walks several lists at once keeps only the first of them, because
+// telling a later variable list from the body needs a word more of lookahead
+// than an LR parser has.
+ForeachCommand { Foreach VarList word word* }
+
+ExprCommand { Expr exprArgument+ }
+
+// A command's own name is a word like any other, and may be braced or quoted
+// or spread out of a list: `{*}$cmd $args` runs whatever the list says.
+Command { (CommandName | BracedWord | QuotedWord) word* }
+
+// ── Words ─────────────────────────────────────────────────────────────────────
+
+word { BracedWord | QuotedWord | Word }
+
+// The pieces of a word have to touch, and `noSpace` is where that is said.
+Word { wordPiece (noSpace wordPiece)* }
+
+CommandName { wordPiece (noSpace wordPiece)* }
+
+ProcName { wordPiece (noSpace wordPiece)* }
+
+Params { BracedList | QuotedWord | Word }
+
+VarList { BracedList | QuotedWord | Word }
+
+Condition { BracedExpr | QuotedWord | Word }
+
+exprArgument { BracedExpr | QuotedWord | Word }
+
+// `{*}` spreads a list into words. It joins the word it stands in front of,
+// and it may stand on its own, which is what `{list {*}}` writes.
+wordPiece {
+  Text |
+  Option |
+  VariableSubstitution |
+  CommandSubstitution |
+  Escape |
+  Expansion
+}
+
+// A braced word, read as the script it nearly always is.
+BracedWord { braceOpen script braceClose }
+
+// A braced word a command has said is a list: no command runs inside it, so
+// the first word of a line in one is not a command name.
+BracedList { braceOpen listItem* braceClose }
+
+listItem { ListWord | BracedList | Terminator }
+
+ListWord { wordPiece (noSpace wordPiece)* }
+
+BracedExpr { braceOpen expr? braceClose }
+
+QuotedWord { quoteOpen quotedPiece* quoteClose }
+
+// Whitespace inside a quoted word separates nothing, so the pieces of one are
+// written without `noSpace` between them.
+quotedPiece {
+  Text |
+  VariableSubstitution |
+  CommandSubstitution |
+  Escape
+}
+
+VariableSubstitution { VariableName ArrayIndex? | BracedVariableName }
+
+ArrayIndex { parenOpen indexPiece* parenClose }
+
+indexPiece { Text | VariableSubstitution | CommandSubstitution | Escape | Terminator }
+
+CommandSubstitution { bracketOpen script bracketClose }
+
+// ── Expressions ───────────────────────────────────────────────────────────────
+
+expr {
+  exprPiece |
+  BinaryExpression {
+    expr !exprPower PowOp expr |
+    expr !exprMul MulOp expr |
+    expr !exprAdd AddOp expr |
+    expr !exprShift ShiftOp expr |
+    expr !exprCompare CompareOp expr |
+    expr !exprEqual EqualOp expr |
+    expr !exprString StringOp expr |
+    expr !exprIn InOp expr |
+    expr !exprBitAnd BitAndOp expr |
+    expr !exprBitXor BitXorOp expr |
+    expr !exprBitOr BitOrOp expr |
+    expr !exprAnd AndOp expr |
+    expr !exprOr OrOp expr
+  } |
+  UnaryExpression { !exprUnary (AddOp | NotOp | BitNotOp) expr } |
+  ConditionalExpression { expr !exprTernary Question expr Colon expr }
+}
+
+exprPiece {
+  Number |
+  QuotedWord |
+  BracedList |
+  VariableSubstitution |
+  CommandSubstitution |
+  Escape |
+  FunctionCall { FunctionName ArgumentList } |
+  ParenthesizedExpression { parenOpen expr parenClose } |
+  ExprWord { Text }
+}
+
+FunctionName { Text }
+
+ArgumentList { parenOpen (expr (Comma expr)*)? parenClose }
+
+// ── Tokens ────────────────────────────────────────────────────────────────────
+
+// Everything a word is made of comes from one tokenizer, which is the only
+// place that knows where a word begins, where it ends, and what the parser
+// has room for.
+@external tokens words from "./tokens" {
+  Text,
+  Option,
+  noSpace,
+  lineBreak,
+  Comment,
+  Expansion,
+  braceOpen[@name="{"],
+  braceClose[@name="}"],
+  quoteOpen[@name='"'],
+  quoteClose[@name='"'],
+  bracketOpen[@name="["],
+  bracketClose[@name="]"],
+  parenOpen[@name="("],
+  parenClose[@name=")"],
+  Comma[@name=","],
+  Question[@name="?"],
+  Colon[@name=":"],
+  PowOp[@name=ExprOp],
+  MulOp[@name=ExprOp],
+  AddOp[@name=ExprOp],
+  ShiftOp[@name=ExprOp],
+  CompareOp[@name=ExprOp],
+  EqualOp[@name=ExprOp],
+  StringOp[@name=ExprOp],
+  InOp[@name=ExprOp],
+  BitAndOp[@name=ExprOp],
+  BitXorOp[@name=ExprOp],
+  BitOrOp[@name=ExprOp],
+  AndOp[@name=ExprOp],
+  OrOp[@name=ExprOp],
+  NotOp[@name=ExprOp],
+  BitNotOp[@name=ExprOp],
+  Proc[@name="proc"],
+  If[@name="if"],
+  Elseif[@name="elseif"],
+  Else[@name="else"],
+  Then[@name="then"],
+  While[@name="while"],
+  For[@name="for"],
+  Foreach[@name="foreach"],
+  Expr[@name="expr"]
+}
+
+@tokens {
+  // A newline is not space here: it ends a command. A backslash before one is
+  // a line continuation, which Tcl replaces with a single space, so it is
+  // space wherever it appears.
+  space { $[ \t\r]+ | "\\" "\r"? "\n" $[ \t]* }
+
+  Terminator { ";" | "\n" }
+
+  Escape { "\\" ![\n] }
+
+  // A namespace separator is two colons and one colon is not a name at all,
+  // which is what tells `$a:$b` from `$a::b`.
+  VariableName { "$" (@asciiLetter | @digit | "_" | "::")+ }
+
+  BracedVariableName { "${" ![}]* "}" }
+
+  Number {
+    "0" $[xX] (@digit | $[a-fA-F_])+ |
+    "0" $[bB] $[01_]+ |
+    "0" $[oO] $[0-7_]+ |
+    @digit+ ("." @digit*)? ($[eE] $[+\-]? @digit+)? |
+    "." @digit+ ($[eE] $[+\-]? @digit+)?
+  }
+
+  // A backslash before a newline is a continuation and not an escape, and on
+  // a file written under Windows the newline has a carriage return in front
+  // of it.
+  @precedence { space, Escape }
+
+  @precedence { BracedVariableName, VariableName }
+}
+
+@skip { space | lineBreak }
+
+@detectDelim

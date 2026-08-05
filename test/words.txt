@@ -1,0 +1,112 @@
+# A command is words, and a word is pieces that touch
+
+puts a$b[c]d
+
+==>
+
+Script(Command(CommandName(Text),Word(Text,VariableSubstitution(VariableName),CommandSubstitution("[",Command(CommandName(Text)),"]"),Text)))
+
+# The same pieces with space between them are four words
+
+puts $b [c] d
+
+==>
+
+Script(Command(CommandName(Text),Word(VariableSubstitution(VariableName)),Word(CommandSubstitution("[",Command(CommandName(Text)),"]")),Word(Text)))
+
+# A brace opens a word only at the front of one
+
+puts a{b}
+
+==>
+
+Script(Command(CommandName(Text),Word(Text,Text,Text)))
+
+# A quote is a letter in the middle of a word
+
+puts a"b
+
+==>
+
+Script(Command(CommandName(Text),Word(Text,Text)))
+
+# A quoted word keeps its whitespace and takes substitutions
+
+puts "a $b [c]"
+
+==>
+
+Script(Command(CommandName(Text),QuotedWord("\"",Text,VariableSubstitution(VariableName),CommandSubstitution("[",Command(CommandName(Text)),"]"),"\"")))
+
+# A variable may name an element of an array
+
+puts $a(1)
+
+==>
+
+Script(Command(CommandName(Text),Word(VariableSubstitution(VariableName,ArrayIndex("(",Text,")")))))
+
+# A namespace separator is two colons, and one colon is not part of a name
+
+puts $a:$b
+
+==>
+
+Script(Command(CommandName(Text),Word(VariableSubstitution(VariableName),Text,VariableSubstitution(VariableName))))
+
+# A variable may be written with its name in braces
+
+puts ${a b}
+
+==>
+
+Script(Command(CommandName(Text),Word(VariableSubstitution(BracedVariableName))))
+
+# A `$` that names nothing is a dollar sign
+
+puts $
+
+==>
+
+Script(Command(CommandName(Text),Word(Text)))
+
+# `{*}` spreads a list into words
+
+lappend l {*}$rest
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),Word(Expansion,VariableSubstitution(VariableName))))
+
+# and may stand on its own where a script writes the list itself
+
+set l {list {*}}
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),BracedWord("{",Command(CommandName(Text),Word(Expansion)),"}")))
+
+# A command name may be spread out of a list
+
+{*}$cmd a
+
+==>
+
+Script(Command(CommandName(Expansion,VariableSubstitution(VariableName)),Word(Text)))
+
+# A semicolon ends a command as a newline does
+
+a; b
+
+==>
+
+Script(Command(CommandName(Text)),Terminator,Command(CommandName(Text)))
+
+# A backslash before a newline joins the two lines
+
+puts a \
+  b
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),Word(Text)))

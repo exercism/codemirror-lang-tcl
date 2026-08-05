@@ -1,0 +1,56 @@
+# An expression binds by the table on the expr manual page
+
+expr {1 + 2 * 3}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",BinaryExpression(Number,ExprOp,BinaryExpression(Number,ExprOp,Number)),"}")))
+
+# Power binds to the right
+
+expr {2 ** 3 ** 4}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",BinaryExpression(Number,ExprOp,BinaryExpression(Number,ExprOp,Number)),"}")))
+
+# The operators spelled with letters are operators
+
+expr {$a eq "b" && $c in {1 2}}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",BinaryExpression(BinaryExpression(VariableSubstitution(VariableName),ExprOp,QuotedWord("\"",Text,"\"")),ExprOp,BinaryExpression(VariableSubstitution(VariableName),ExprOp,BracedList("{",ListWord(Text),ListWord(Text),"}"))),"}")))
+
+# A function is called with parentheses
+
+expr {sin($x) + abs(-1)}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",BinaryExpression(FunctionCall(FunctionName(Text),ArgumentList("(",VariableSubstitution(VariableName),")")),ExprOp,FunctionCall(FunctionName(Text),ArgumentList("(",UnaryExpression(ExprOp,Number),")"))),"}")))
+
+# A conditional expression is written with a question mark
+
+expr {$a?1:2}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",ConditionalExpression(VariableSubstitution(VariableName),"?",Number,":",Number),"}")))
+
+# A line break inside an expression is whitespace, not the end of a command
+
+if {$a &&
+    $b} {c}
+
+==>
+
+Script(IfCommand(if,Condition(BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,VariableSubstitution(VariableName)),"}")),BracedWord("{",Command(CommandName(Text)),"}")))
+
+# A command substitution is an operand
+
+expr {[llength $l] > 0}
+
+==>
+
+Script(ExprCommand(expr,BracedExpr("{",BinaryExpression(CommandSubstitution("[",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"]"),ExprOp,Number),"}")))

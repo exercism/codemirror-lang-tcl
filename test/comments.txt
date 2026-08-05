@@ -1,0 +1,42 @@
+# A comment runs from where a command would have started
+
+# note
+puts a
+
+==>
+
+Script(Comment,Terminator,Command(CommandName(Text),Word(Text)))
+
+# A hash after a word is part of the word
+
+puts a#b
+
+==>
+
+Script(Command(CommandName(Text),Word(Text)))
+
+# A hash beginning a word of its own is still not a comment
+
+puts #b
+
+==>
+
+Script(Command(CommandName(Text),Word(Text)))
+
+# A comment carries on over a backslash and the newline behind it
+
+# note \
+still a comment
+puts a
+
+==>
+
+Script(Comment,Terminator,Command(CommandName(Text),Word(Text)))
+
+# and stops at the brace that closes the word it is written in
+
+set s {a ;# b}
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),BracedWord("{",Command(CommandName(Text)),Terminator,Comment,"}")))

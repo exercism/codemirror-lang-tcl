@@ -1,0 +1,71 @@
+# A procedure takes a list of parameters and a body
+
+proc f {a b} {puts $a}
+
+==>
+
+Script(ProcCommand(proc,ProcName(Text),Params(BracedList("{",ListWord(Text),ListWord(Text),"}")),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}")))
+
+# A parameter may carry a default, which is a list inside the list
+
+proc f {{a 1}} {}
+
+==>
+
+Script(ProcCommand(proc,ProcName(Text),Params(BracedList("{",BracedList("{",ListWord(Text),ListWord(Text),"}"),"}")),BracedWord("{","}")))
+
+# A conditional reads its first word as an expression and its second as a script
+
+if {$x > 1} {puts big}
+
+==>
+
+Script(IfCommand(if,Condition(BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,Number),"}")),BracedWord("{",Command(CommandName(Text),Word(Text)),"}")))
+
+# and carries on through as many branches as it has
+
+if {$a} {b} elseif {$c} {d} else {e}
+
+==>
+
+Script(IfCommand(if,Condition(BracedExpr("{",VariableSubstitution(VariableName),"}")),BracedWord("{",Command(CommandName(Text)),"}"),elseif,Condition(BracedExpr("{",VariableSubstitution(VariableName),"}")),BracedWord("{",Command(CommandName(Text)),"}"),else,BracedWord("{",Command(CommandName(Text)),"}")))
+
+# A loop over a list names its variables in a list
+
+foreach {k v} $d {puts $k}
+
+==>
+
+Script(ForeachCommand(foreach,VarList(BracedList("{",ListWord(Text),ListWord(Text),"}")),Word(VariableSubstitution(VariableName)),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}")))
+
+# `for` takes three scripts and an expression between them
+
+for {set i 0} {$i < 3} {incr i} {puts $i}
+
+==>
+
+Script(ForCommand(for,BracedWord("{",Command(CommandName(Text),Word(Text),Word(Text)),"}"),Condition(BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,Number),"}")),BracedWord("{",Command(CommandName(Text),Word(Text)),"}"),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}")))
+
+# A keyword is only a keyword where a command may start
+
+lappend l if while proc
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),Word(Text),Word(Text),Word(Text)))
+
+# A word that only begins with a keyword is a word
+
+iffy a
+
+==>
+
+Script(Command(CommandName(Text),Word(Text)))
+
+# Every other braced word is read as the script it usually is
+
+catch {open $f} err
+
+==>
+
+Script(Command(CommandName(Text),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}"),Word(Text)))
