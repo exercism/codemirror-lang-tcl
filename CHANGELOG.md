@@ -1,3 +1,18 @@
+## 0.1.2 (2026-08-12)
+
+A comment that ends on a backslash threw `Token end out of bounds` out of the
+parse. A backslash in a comment escapes the character after it, and the scanner
+counted two characters whether or not the second one was there, so a file ending
+on the backslash gave a token ending past its own input and Lezer refused it.
+
+That is the ordinary state of a comment while somebody is still typing it, and
+CodeMirror parses from an idle callback where nothing catches a throw, so
+highlighting stopped until the page was reloaded. Every prefix of a Tcl source
+now parses, and a test holds it there.
+
+A backslash before a carriage return counted three characters the same way,
+which is right for the CRLF it was written for and wrong for a lone CR.
+
 ## 0.1.1 (2026-08-06)
 
 The repository link, which npm renders as a link and a browser cannot follow
