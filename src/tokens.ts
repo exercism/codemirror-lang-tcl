@@ -243,8 +243,11 @@ export const words = new ExternalTokenizer((input: InputStream, stack: Stack) =>
       const ch = input.peek(length)
       if (ch < 0 || ch == lineFeed) break
       if (ch == backslash && input.peek(length + 1) == lineFeed) length += 2
-      else if (ch == backslash && input.peek(length + 1) == carriage) length += 3
-      else if (ch == backslash) length += 2
+      else if (ch == backslash && input.peek(length + 1) == carriage)
+        length += input.peek(length + 2) == lineFeed ? 3 : 2
+      // A comment that ends on the backslash has nothing left to escape, and a
+      // token may not end past the file.
+      else if (ch == backslash) length += input.peek(length + 1) < 0 ? 1 : 2
       else if (braced && ch == braceL) (depth++, length++)
       else if (braced && ch == braceR && depth-- == 0) break
       else length++
