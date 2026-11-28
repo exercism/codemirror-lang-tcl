@@ -9,33 +9,9 @@ import {
   indentNodeProp
 } from "@codemirror/language"
 import {styleTags, tags as t} from "@lezer/highlight"
-import {completeFromList, type CompletionSource} from "@codemirror/autocomplete"
+import {tclCompletion} from "./complete.js"
 
 const braced = "BracedWord BracedList BracedExpr"
-
-/// The commands `tclsh` starts with, as a completion list. Tk's are not here:
-/// a script that has them has loaded a package to get them, and a script that
-/// has not would be offered a command it cannot run.
-const commands = [
-  "after", "append", "apply", "array", "binary", "break", "catch", "cd",
-  "chan", "clock", "close", "concat", "continue", "coroutine", "dict", "encoding",
-  "eof", "error", "eval", "exec", "exit", "expr", "fblocked", "fconfigure",
-  "fcopy", "file", "fileevent", "flush", "for", "foreach", "format", "gets",
-  "glob", "global", "history", "if", "incr", "info", "interp", "join",
-  "lappend", "lassign", "lindex", "linsert", "list", "llength", "lmap",
-  "load", "lpop", "lrange", "lremove", "lrepeat", "lreplace", "lreverse",
-  "lsearch", "lseq", "lset", "lsort", "namespace", "open", "package", "pid",
-  "proc", "puts", "pwd", "read", "regexp", "regsub", "rename", "return",
-  "scan", "seek", "set", "socket", "source", "split", "string", "subst",
-  "switch", "tell", "throw", "time", "timerate", "trace", "try", "unload",
-  "unset", "update", "uplevel", "upvar", "variable", "vwait", "while", "yield",
-  "yieldto", "zlib"
-]
-
-export const tclCompletion: CompletionSource = completeFromList([
-  ...commands.map(label => ({label, type: "function"})),
-  ...["elseif", "else", "then"].map(label => ({label, type: "keyword"}))
-])
 
 export const tclLanguage = LRLanguage.define({
   name: "tcl",
@@ -47,7 +23,7 @@ export const tclLanguage = LRLanguage.define({
         ArrayIndex: delimitedIndent({closing: ")"}),
         // A command broken over several lines is continued with a backslash,
         // and what follows stands one step in from the command that owns it.
-        "Command ProcCommand IfCommand WhileCommand ForCommand ForeachCommand ExprCommand":
+        "Command ProcCommand IfCommand WhileCommand ForCommand ForeachCommand ExprCommand SetCommand NamespaceCommand":
           continuedIndent(),
         Comment: () => null
       }),
@@ -75,6 +51,11 @@ export const tclLanguage = LRLanguage.define({
         // it is made of.
         "ProcCommand/ProcName/Text": t.function(t.definition(t.variableName)),
         "CommandName/Text": t.function(t.variableName),
+        // `set` and `namespace` are commands like any other, and are only
+        // written out in the grammar so the names they declare have nodes.
+        "set namespace": t.function(t.variableName),
+        "VariableDefinition/Text": t.definition(t.variableName),
+        "NamespaceName/Text": t.namespace,
         // A switch is how a command is told what to do, and is not the value
         // it is told to do it with.
         Option: t.attributeName,
@@ -101,3 +82,4 @@ export function tcl(): LanguageSupport {
 }
 
 export {parser}
+export {tclCompletion, snippets, commands} from "./complete.js"

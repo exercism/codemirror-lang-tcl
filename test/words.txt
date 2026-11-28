@@ -84,7 +84,7 @@ set l {list {*}}
 
 ==>
 
-Script(Command(CommandName(Text),Word(Text),BracedWord("{",Command(CommandName(Text),Word(Expansion)),"}")))
+Script(SetCommand(set,VariableDefinition(Text),BracedWord("{",Command(CommandName(Text),Word(Expansion)),"}")))
 
 # A command name may be spread out of a list
 

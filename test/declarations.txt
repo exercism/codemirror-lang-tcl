@@ -1,0 +1,53 @@
+# `set` names the variable it declares
+
+set count 0
+
+==>
+
+Script(SetCommand(set,VariableDefinition(Text),Word(Text)))
+
+# and may name an element of an array
+
+set totals(apples) 3
+
+==>
+
+Script(SetCommand(set,VariableDefinition(Text,Text,Text),Word(Text)))
+
+# `set` with one word reads the variable, and is still a SetCommand
+
+puts [set count]
+
+==>
+
+Script(Command(CommandName(Text),Word(CommandSubstitution("[",SetCommand(set,VariableDefinition(Text)),"]"))))
+
+# `set` is only a keyword where a command starts
+
+lappend words set
+
+==>
+
+Script(Command(CommandName(Text),Word(Text),Word(Text)))
+
+# `namespace eval` names the namespace its body belongs to
+
+namespace eval shapes {
+    proc area {w h} {expr {$w * $h}}
+}
+
+==>
+
+Script(NamespaceCommand(namespace,eval,NamespaceName(Text),BracedWord("{",Terminator,
+  ProcCommand(proc,ProcName(Text),Params(BracedList("{",ListWord(Text),ListWord(Text),"}")),
+    BracedWord("{",ExprCommand(expr,BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,VariableSubstitution(VariableName)),"}")),"}")),
+  Terminator,"}")))
+
+# Every other subcommand of `namespace` is a word, and `eval` is a command on its own
+
+namespace export area
+eval $script
+
+==>
+
+Script(NamespaceCommand(namespace,Word(Text),Word(Text)),Terminator,Command(CommandName(Text),Word(VariableSubstitution(VariableName))))

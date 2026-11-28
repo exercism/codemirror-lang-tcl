@@ -67,6 +67,8 @@ command {
   ForCommand |
   ForeachCommand |
   ExprCommand |
+  SetCommand |
+  NamespaceCommand |
   Command
 }
 
@@ -97,6 +99,20 @@ ForCommand { For word Condition word word }
 ForeachCommand { Foreach VarList word word* }
 
 ExprCommand { Expr exprArgument+ }
+
+// `set x 1` declares the variable it names, and `namespace eval ns { … }` the
+// namespace it names. Both are written out so the name is a node of its own,
+// which is what completion reads the declared names from. `set` with no name
+// is still being typed.
+SetCommand { Set (VariableDefinition word*)? }
+
+VariableDefinition { wordPiece (noSpace wordPiece)* | QuotedWord | BracedList }
+
+// `eval` is only a keyword straight after `namespace`. Every other
+// subcommand of `namespace` is a word like any other.
+NamespaceCommand { Namespace (Eval NamespaceName word* | word*) }
+
+NamespaceName { wordPiece (noSpace wordPiece)* }
 
 // A command's own name is a word like any other, and may be braced or quoted
 // or spread out of a list: `{*}$cmd $args` runs whatever the list says.
@@ -249,7 +265,10 @@ ArgumentList { parenOpen (expr (Comma expr)*)? parenClose }
   While[@name="while"],
   For[@name="for"],
   Foreach[@name="foreach"],
-  Expr[@name="expr"]
+  Expr[@name="expr"],
+  Set[@name="set"],
+  Namespace[@name="namespace"],
+  Eval[@name="eval"]
 }
 
 @tokens {

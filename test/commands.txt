@@ -44,7 +44,7 @@ for {set i 0} {$i < 3} {incr i} {puts $i}
 
 ==>
 
-Script(ForCommand(for,BracedWord("{",Command(CommandName(Text),Word(Text),Word(Text)),"}"),Condition(BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,Number),"}")),BracedWord("{",Command(CommandName(Text),Word(Text)),"}"),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}")))
+Script(ForCommand(for,BracedWord("{",SetCommand(set,VariableDefinition(Text),Word(Text)),"}"),Condition(BracedExpr("{",BinaryExpression(VariableSubstitution(VariableName),ExprOp,Number),"}")),BracedWord("{",Command(CommandName(Text),Word(Text)),"}"),BracedWord("{",Command(CommandName(Text),Word(VariableSubstitution(VariableName))),"}")))
 
 # A keyword is only a keyword where a command may start
 

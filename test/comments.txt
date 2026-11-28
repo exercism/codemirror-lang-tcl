@@ -39,4 +39,4 @@ set s {a ;# b}
 
 ==>
 
-Script(Command(CommandName(Text),Word(Text),BracedWord("{",Command(CommandName(Text)),Terminator,Comment,"}")))
+Script(SetCommand(set,VariableDefinition(Text),BracedWord("{",Command(CommandName(Text)),Terminator,Comment,"}")))
