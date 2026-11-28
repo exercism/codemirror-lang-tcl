@@ -1,4 +1,37 @@
-# @codincod/codemirror-lang-tcl
+# @exercism/codemirror-lang-tcl
+
+## This fork
+
+This is Exercism's fork of
+[`@codincod/codemirror-lang-tcl`](https://codeberg.org/reeven/codemirror-lang-tcl)
+by CodinCod, released under the MIT license. Exercism uses it in the Tcl
+editor on [exercism.org](https://exercism.org). Our changes live on the
+`exercism` branch, and are published as `@exercism/codemirror-lang-tcl`.
+
+The fork adds completion to the package:
+
+- The commands `tclsh` starts with, and snippets for `proc`, `if` (with
+  `else` and `elseif`), `for`, `foreach`, `while`, `switch`, `namespace eval`,
+  `dict for` and `try`.
+- The subcommands of `string`, `dict`, `array`, `info`, `file`, `namespace`,
+  `clock`, `chan` and `binary`, the classes of `string is`, and the switches
+  of `lsort`, `lsearch`, `regexp`, `regsub`, `switch` and a few others once a
+  `-` is typed.
+- The functions of `expr` inside an expression.
+- The procs and namespaces in the file, everywhere. A proc inside
+  `namespace eval` is offered by its own name and by its qualified name.
+- The variables in scope, once they have been declared. A proc body sees its
+  parameters, its own variables, and the names it declares with `global` or
+  `upvar`. Variables come from `set`, `foreach`, `lassign`, `incr`,
+  `append`, `lappend`, `variable`, `dict for` and a few others.
+
+Nothing is offered in comments. Inside a quoted string, variables are offered
+after a `$`, and code inside `[...]` is completed like any other code.
+
+To read the declared names from the tree, the grammar gives `set` and
+`namespace eval` nodes of their own: `SetCommand` with a `VariableDefinition`,
+and `NamespaceCommand` with a `NamespaceName`.
+
 
 This package implements [Tcl](https://www.tcl-lang.org/) language support for
 the [CodeMirror](https://codemirror.net/) code editor: a
@@ -25,7 +58,7 @@ This code is released under an
 
 ```javascript
 import {EditorView, basicSetup} from "codemirror"
-import {tcl} from "@codincod/codemirror-lang-tcl"
+import {tcl} from "@exercism/codemirror-lang-tcl"
 
 const view = new EditorView({
   parent: document.body,

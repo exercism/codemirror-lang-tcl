@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "noEmitOnError": true
   },
-  "include": ["src/tcl.ts", "src/parser.d.ts", "src/parser.terms.d.ts"]
+  "include": ["src/tcl.ts", "src/complete.ts", "src/parser.d.ts", "src/parser.terms.d.ts"]
 }
