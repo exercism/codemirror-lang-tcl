@@ -1,3 +1,10 @@
+## 1.0.0
+
+This is Exercism's first release of the package, published as
+`@exercism/codemirror-lang-tcl`. It adds completion of the built-in commands and
+their subcommands, `expr` functions, snippets, and the procs, namespaces and
+variables declared in the file.
+
 ## 0.1.2 (2026-08-12)
 
 A comment that ends on a backslash threw `Token end out of bounds` out of the
