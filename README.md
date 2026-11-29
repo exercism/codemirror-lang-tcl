@@ -1,38 +1,5 @@
 # @exercism/codemirror-lang-tcl
 
-## This fork
-
-This is Exercism's fork of
-[`@codincod/codemirror-lang-tcl`](https://codeberg.org/reeven/codemirror-lang-tcl)
-by CodinCod, released under the MIT license. Exercism uses it in the Tcl
-editor on [exercism.org](https://exercism.org). Our changes are on the
-`main` branch, and are published as `@exercism/codemirror-lang-tcl`.
-
-The fork adds completion to the package:
-
-- The commands that are available when `tclsh` starts, and snippets for `proc`, `if` (with
-  `else` and `elseif`), `for`, `foreach`, `while`, `switch`, `namespace eval`,
-  `dict for` and `try`.
-- The subcommands of `string`, `dict`, `array`, `info`, `file`, `namespace`,
-  `clock`, `chan` and `binary`, the classes of `string is`, and the switches
-  of `lsort`, `lsearch`, `regexp`, `regsub`, `switch` and a few others once a
-  `-` is typed.
-- The functions of `expr` inside an expression.
-- The procs and namespaces in the file, everywhere. A proc inside
-  `namespace eval` is offered by its own name and by its qualified name.
-- The variables in scope, once they have been declared. Inside a proc body, completion
-  offers its parameters, its own variables, and the names declared with `global`
-  or `upvar`. Completion picks up variables from `set`, `foreach`, `lassign`, `incr`,
-  `append`, `lappend`, `variable`, `dict for` and a few others.
-
-Completion switches off in comments. Inside a quoted string, variables are offered
-after a `$`, and code inside `[...]` is completed like any other code.
-
-To read the declared names from the tree, the grammar gives `set` and
-`namespace eval` nodes of their own: `SetCommand` with a `VariableDefinition`,
-and `NamespaceCommand` with a `NamespaceName`.
-
-
 This package implements [Tcl](https://www.tcl-lang.org/) language support for
 the [CodeMirror](https://codemirror.net/) code editor: a
 [Lezer](https://lezer.codemirror.net/) grammar, highlighting, indentation,
@@ -48,11 +15,9 @@ that mode was still in use.
 This one reads 99.00% of those snippets with no error node, and 96.41% of the
 Tcl core, Tk, tcllib and tklib: 2283 files, 33 MiB.
 
-Written in part for CodinCod, a competitive coding platform, where it colours
-the editor people solve puzzles in.
+Exercism uses this package in the Tcl editor on [exercism.org](https://exercism.org).
 
-This code is released under an
-[MIT license](https://codeberg.org/reeven/codemirror-lang-tcl/src/branch/master/LICENSE).
+This code is released under an [MIT license](LICENSE).
 
 ## Install
 
@@ -80,6 +45,32 @@ puts [fact 10]
   extensions: [basicSetup, tcl()]
 })
 ```
+
+## Completion
+
+Completion offers:
+
+- The commands that are available when `tclsh` starts, and snippets for `proc`, `if` (with
+  `else` and `elseif`), `for`, `foreach`, `while`, `switch`, `namespace eval`,
+  `dict for` and `try`.
+- The subcommands of `string`, `dict`, `array`, `info`, `file`, `namespace`,
+  `clock`, `chan` and `binary`, the classes of `string is`, and the switches
+  of `lsort`, `lsearch`, `regexp`, `regsub`, `switch` and a few others once a
+  `-` is typed.
+- The functions of `expr` inside an expression.
+- The procs and namespaces in the file, everywhere. A proc inside
+  `namespace eval` is offered by its own name and by its qualified name.
+- The variables in scope, once they have been declared. Inside a proc body, completion
+  offers its parameters, its own variables, and the names declared with `global`
+  or `upvar`. Completion picks up variables from `set`, `foreach`, `lassign`, `incr`,
+  `append`, `lappend`, `variable`, `dict for` and a few others.
+
+Completion switches off in comments. Inside a quoted string, variables are offered
+after a `$`, and code inside `[...]` is completed like any other code.
+
+To read the declared names from the tree, the grammar gives `set` and
+`namespace eval` nodes of their own: `SetCommand` with a `VariableDefinition`,
+and `NamespaceCommand` with a `NamespaceName`.
 
 ## What a braced word holds
 
@@ -128,3 +119,8 @@ npm install   # installs the dependencies and builds dist/
 npm run build # regenerates the parser and rebuilds dist/
 npm test      # builds, then runs the tests
 ```
+
+## Contributing
+
+Please read about how to [contribute to Exercism](https://exercism.org/docs/building).
+Be sure to read the Exercism [Code of Conduct](https://exercism.org/docs/using/legal/code-of-conduct).
