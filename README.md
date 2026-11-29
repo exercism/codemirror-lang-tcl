@@ -5,12 +5,12 @@
 This is Exercism's fork of
 [`@codincod/codemirror-lang-tcl`](https://codeberg.org/reeven/codemirror-lang-tcl)
 by CodinCod, released under the MIT license. Exercism uses it in the Tcl
-editor on [exercism.org](https://exercism.org). Our changes live on the
-`exercism` branch, and are published as `@exercism/codemirror-lang-tcl`.
+editor on [exercism.org](https://exercism.org). Our changes are on the
+`main` branch, and are published as `@exercism/codemirror-lang-tcl`.
 
 The fork adds completion to the package:
 
-- The commands `tclsh` starts with, and snippets for `proc`, `if` (with
+- The commands that are available when `tclsh` starts, and snippets for `proc`, `if` (with
   `else` and `elseif`), `for`, `foreach`, `while`, `switch`, `namespace eval`,
   `dict for` and `try`.
 - The subcommands of `string`, `dict`, `array`, `info`, `file`, `namespace`,
@@ -20,12 +20,12 @@ The fork adds completion to the package:
 - The functions of `expr` inside an expression.
 - The procs and namespaces in the file, everywhere. A proc inside
   `namespace eval` is offered by its own name and by its qualified name.
-- The variables in scope, once they have been declared. A proc body sees its
-  parameters, its own variables, and the names it declares with `global` or
-  `upvar`. Variables come from `set`, `foreach`, `lassign`, `incr`,
+- The variables in scope, once they have been declared. Inside a proc body, completion
+  offers its parameters, its own variables, and the names declared with `global`
+  or `upvar`. Completion picks up variables from `set`, `foreach`, `lassign`, `incr`,
   `append`, `lappend`, `variable`, `dict for` and a few others.
 
-Nothing is offered in comments. Inside a quoted string, variables are offered
+Completion switches off in comments. Inside a quoted string, variables are offered
 after a `$`, and code inside `[...]` is completed like any other code.
 
 To read the declared names from the tree, the grammar gives `set` and
