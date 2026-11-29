@@ -54,6 +54,12 @@ the editor people solve puzzles in.
 This code is released under an
 [MIT license](https://codeberg.org/reeven/codemirror-lang-tcl/src/branch/master/LICENSE).
 
+## Install
+
+```bash
+npm install @exercism/codemirror-lang-tcl
+```
+
 ## Usage
 
 ```javascript
@@ -115,14 +121,10 @@ that never closes before the enclosing braced word ends is a quote and not the
 start of a string, and so is a `[` with no `]` to answer it: a line of
 somebody's test data would otherwise take the rest of the file with it.
 
-## Development
+## Building and testing
 
 ```bash
-npm install
-npm test
+npm install   # installs the dependencies and builds dist/
+npm run build # regenerates the parser and rebuilds dist/
+npm test      # builds, then runs the tests
 ```
-
-`npm run corpus` and `npm run gaps` measure the grammar against a directory of
-real Tcl and group what it could not parse. Both want
-[lezer-survey](https://codeberg.org/reeven/lezer-survey) beside this checkout,
-and a corpus of their own: no code ships here that is not ours.
