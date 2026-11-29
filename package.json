@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-tcl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tcl language support for the CodeMirror code editor, with completion, as used on Exercism",
   "keywords": [
     "codemirror",
@@ -46,7 +46,7 @@
   "homepage": "https://github.com/exercism/codemirror-lang-tcl",
   "repository": {
     "type": "git",
-    "url": "https://github.com/exercism/codemirror-lang-tcl"
+    "url": "git+https://github.com/exercism/codemirror-lang-tcl.git"
   },
   "publishConfig": {
     "access": "public"
