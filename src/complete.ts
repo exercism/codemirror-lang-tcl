@@ -343,12 +343,11 @@ export const tclCompletion: CompletionSource = (context: CompletionContext): Com
   const typed = doc.sliceString(word.from, word.to)
   if (command.name == "IfCommand") return result([...ifBranches, ...names, ...variables])
   if (typed.startsWith("-")) {
-    const list = switches[commandName]
+    const list = own(switches, commandName)
     return list ? result(list.map(label => ({label, type: "property"}))) : null
   }
-  if (index == 1 && subcommands[commandName]) {
-    return result(subcommands[commandName].map(label => ({label, type: "method"})))
-  }
+  const subs = index == 1 ? own(subcommands, commandName) : undefined
+  if (subs) return result(subs.map(label => ({label, type: "method"})))
   const argument = (i: number) => {
     let ch = command.firstChild
     for (let n = 0; ch && n < i; n++) ch = ch.nextSibling
@@ -358,6 +357,12 @@ export const tclCompletion: CompletionSource = (context: CompletionContext): Com
     return result(stringClasses.map(label => ({label, type: "constant"})))
   }
   return result([...variables, ...names])
+}
+
+// A command named `toString` or `constructor` would otherwise find the
+// methods every JavaScript object inherits.
+function own<T>(table: {[key: string]: T}, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined
 }
 
 function countChildren(node: SyntaxNode) {
