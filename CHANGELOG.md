@@ -1,3 +1,8 @@
+## 1.0.2
+
+Completion now works after a command named like a property of a JavaScript object, such as `constructor` or `toString`.
+Before, the lookups for a command's subcommands and switches found the methods every JavaScript object inherits, called `map` on them and threw.
+
 ## 1.0.1
 
 The README is restructured. This release is the first published from GitHub Actions, with npm provenance.
