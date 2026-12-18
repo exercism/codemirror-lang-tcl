@@ -110,6 +110,13 @@ test("a command's switches are offered after a dash", () => {
   has(optionsAt("puts -§"), "-nonewline")
 })
 
+test("a command named like a property of a JavaScript object has no subcommands or switches", () => {
+  for (const name of ["constructor", "toString", "valueOf", "__proto__"]) {
+    has(optionsAt(`proc ${name} {args} {}\n${name} §`, true), name)
+    assert.deepEqual(optionsAt(`${name} -§`), [])
+  }
+})
+
 test("expr offers its functions, and variables after a `$`", () => {
   has(optionsAt("expr {ab§(1)}"), "abs")
   has(optionsAt("set n 1\nif {$§ > 1} {}"), "n")
